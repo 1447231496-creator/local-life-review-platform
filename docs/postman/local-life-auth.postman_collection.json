@@ -1,0 +1,218 @@
+{
+  "info": {
+    "_postman_id": "8f1b53f5-7e2c-4bb4-a3bc-a2f4d4f2d001",
+    "name": "本地生活商家点评平台 API",
+    "description": "第 3 课：注册、登录、JWT 鉴权。\n\n使用顺序：\n1. 先在 IDEA 里重启后端（8080 端口）\n2. 点击「02 登录 demo」和「03 登录 admin」，登录成功后 token 会自动保存到集合变量 userToken / adminToken\n3. 然后点击「04 我的信息」「05 管理员权限验证」等请求\n\n注册请求里的用户名 student01 可以自己改；如果提示用户名已存在，换一个名字即可。",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "01 注册新用户",
+      "event": [],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"username\": \"student01\",\n  \"password\": \"123456\",\n  \"nickname\": \"新同学\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{baseUrl}}/api/auth/register",
+        "description": "注册一个普通用户。用户名要求 4-20 位字母、数字或下划线，密码 6-30 位。"
+      },
+      "response": []
+    },
+    {
+      "name": "02 登录 demo（普通用户）",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const res = pm.response.json();",
+              "if (res.code === 200) {",
+              "  pm.collectionVariables.set(\"userToken\", res.data.token);",
+              "  console.log(\"userToken 已自动保存\");",
+              "} else {",
+              "  console.warn(\"登录失败：\" + res.message);",
+              "}"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"username\": \"demo\",\n  \"password\": \"123456\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{baseUrl}}/api/auth/login",
+        "description": "普通用户登录。成功后会自动把 token 保存到 userToken 变量。"
+      },
+      "response": []
+    },
+    {
+      "name": "03 登录 admin（管理员）",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const res = pm.response.json();",
+              "if (res.code === 200) {",
+              "  pm.collectionVariables.set(\"adminToken\", res.data.token);",
+              "  console.log(\"adminToken 已自动保存\");",
+              "} else {",
+              "  console.warn(\"登录失败：\" + res.message);",
+              "}"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"username\": \"admin\",\n  \"password\": \"123456\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{baseUrl}}/api/auth/login",
+        "description": "管理员登录。成功后会自动把 token 保存到 adminToken 变量。"
+      },
+      "response": []
+    },
+    {
+      "name": "04 我的信息（需要登录）",
+      "event": [],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{userToken}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/auth/me",
+        "description": "带着 demo 的 token 访问，应该返回 demo 的用户信息。"
+      },
+      "response": []
+    },
+    {
+      "name": "05 管理员权限验证（需要管理员）",
+      "event": [],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{adminToken}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/admin/ping",
+        "description": "带着 admin 的 token 访问管理端，应该返回 200 和验证通过信息。"
+      },
+      "response": []
+    },
+    {
+      "name": "06 普通用户访问管理端（应该 403）",
+      "event": [],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{userToken}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/admin/ping",
+        "description": "故意拿普通用户的 token 访问管理端，验证权限拦截是否生效。应该返回 403 无管理员权限。"
+      },
+      "response": []
+    },
+    {
+      "name": "07 未登录访问（应该 401）",
+      "event": [],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/auth/me",
+        "description": "不带 token 访问个人接口，应该返回 401 请先登录。"
+      },
+      "response": []
+    },
+    {
+      "name": "08 错误密码登录（应该 401）",
+      "event": [],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"username\": \"demo\",\n  \"password\": \"wrong-password\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{baseUrl}}/api/auth/login",
+        "description": "验证密码错误时不会签发 token，应该返回 401 用户名或密码错误。"
+      },
+      "response": []
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080",
+      "type": "string"
+    },
+    {
+      "key": "userToken",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "adminToken",
+      "value": "",
+      "type": "string"
+    }
+  ]
+}
