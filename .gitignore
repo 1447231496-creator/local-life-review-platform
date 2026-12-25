@@ -1,0 +1,27 @@
+# IDE / OS
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db
+
+# Java
+backend/target/
+*.log
+
+# Local runtime uploads (demo seed images are tracked)
+backend/uploads/*
+!backend/uploads/demo/
+backend/uploads/demo/*
+!backend/uploads/demo/*.jpg
+!backend/uploads/demo/*.jpeg
+!backend/uploads/demo/*.png
+
+# Node
+frontend/node_modules/
+frontend/dist/
+frontend/.env.local
+
+# Local environment
+.env
+.env.local
